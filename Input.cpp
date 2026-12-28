@@ -53,6 +53,18 @@ bool readValue(const string& prompt, double& value, double low, double high)
     }
 }
 
+// Text without the spaces at its start and end.
+string trim(const string& s)
+{
+    int first = 0;
+    int last = (int)s.length() - 1;
+    while (first <= last && (s[first] == ' ' || s[first] == '\t'))
+        first++;
+    while (last >= first && (s[last] == ' ' || s[last] == '\t' || s[last] == '\r'))
+        last--;
+    return s.substr(first, last - first + 1);
+}
+
 bool readText(const string& prompt, char dest[], int size)
 {
     string text;
@@ -61,6 +73,7 @@ bool readText(const string& prompt, char dest[], int size)
         cout << prompt;
         if (!getline(cin, text))
             return false;
+        text = trim(text);          // a name of only spaces becomes empty
         int length = (int)text.length();
         // commas would break the CSV export
         if (length > 0 && length < size && text.find(",") == string::npos)
@@ -78,7 +91,7 @@ bool readPhone(const string& prompt, char dest[], int size)
 {
     while (readText(prompt, dest, size))
     {
-        bool valid = true;
+        bool valid = string(dest) != "+";      // a + alone is not a number
         for (int i = 0; dest[i] != '\0'; i++)
             if (!((dest[i] >= '0' && dest[i] <= '9') || (i == 0 && dest[i] == '+')))
                 valid = false;
@@ -102,13 +115,8 @@ bool readCategory(Category& c)
 
 bool readDate(Date& d)
 {
-    const int DAYS[12] = {31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31};
-    if (!readValue("Year received: ", d.year, 2000, 2100) ||
+    if (!readValue("Year received: ", d.year, MIN_YEAR, MAX_YEAR) ||
         !readValue("Month: ", d.month, 1, 12))
         return false;
-    int last = DAYS[d.month - 1];
-    bool leap = (d.year % 4 == 0 && d.year % 100 != 0) || d.year % 400 == 0;
-    if (d.month == 2 && leap)
-        last = 29;
-    return readValue("Day: ", d.day, 1, last);
+    return readValue("Day: ", d.day, 1, daysInMonth(d.month, d.year));
 }

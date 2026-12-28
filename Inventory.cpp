@@ -6,7 +6,7 @@ string lower(const string& s)
 {
     string result = s;
     for (int i = 0; i < (int)result.length(); i++)
-        result[i] = (char)tolower(result[i]);
+        result[i] = (char)tolower((unsigned char)result[i]);
     return result;
 }
 
@@ -18,10 +18,13 @@ bool hasEnd(const char text[], int size)
     return false;
 }
 
+// Used before saving a record and after reading one.
 bool validRecord(const Item& r)
 {
     int c = (int)r.category;
-    return r.id > 0 && c >= 0 && c < CATEGORY_COUNT && r.quantity >= 0 && r.price >= 0
+    return r.id >= 1 && r.id <= MAX_ID && c >= 0 && c < CATEGORY_COUNT
+        && r.quantity >= 0 && r.quantity <= MAX_QUANTITY
+        && r.price >= 0 && r.price <= MAX_PRICE && validDate(r.received)
         && hasEnd(r.name, NAME_SIZE) && hasEnd(r.supplier.name, NAME_SIZE)
         && hasEnd(r.supplier.phone, PHONE_SIZE);
 }
@@ -42,7 +45,7 @@ void Inventory::load()
     Item r;
     while (writable && in.read((char*)&r, sizeof(Item)))
     {
-        if (validRecord(r))
+        if (validRecord(r) && find(r.id) == -1)     // IDs must be unique
             items.push_back(r);
         else
             writable = false;
@@ -66,7 +69,7 @@ bool Inventory::writeRecord(int index, const Item& item)
 
 bool Inventory::add(const Item& item)
 {
-    if (!writable)
+    if (!writable || !validRecord(item) || find(item.id) != -1)
         return false;
     ofstream out(fileName, ios::binary | ios::app);
     if (!out)
@@ -82,7 +85,11 @@ bool Inventory::add(const Item& item)
 
 bool Inventory::update(int index, const Item& item)
 {
-    if (!writable || index < 0 || index >= (int)items.size() || !writeRecord(index, item))
+    if (!writable || index < 0 || index >= (int)items.size())
+        return false;
+    if (!validRecord(item) || item.id != items[index].id)   // the ID never changes
+        return false;
+    if (!writeRecord(index, item))
         return false;
     items[index] = item;
     changes++;
@@ -96,7 +103,7 @@ bool Inventory::readFromDisk(int index, Item& item) const
         return false;
     in.seekg(index * sizeof(Item), ios::beg);
     in.read((char*)&item, sizeof(Item));
-    return !in.fail();
+    return !in.fail() && validRecord(item);
 }
 
 int Inventory::find(int id) const
@@ -137,14 +144,26 @@ vector<Item> activeItems(const vector<Item>& v)
     return result;
 }
 
+// Items with equal values are ordered by ID.
 bool comesAfter(const Item& a, const Item& b, SortField field)
 {
+    string nameA = lower(a.name), nameB = lower(b.name);
     switch (field)
     {
-    case SortField::Id:       return a.id > b.id;
-    case SortField::Name:     return lower(a.name) > lower(b.name);
-    case SortField::Quantity: return a.quantity > b.quantity;
-    case SortField::Price:    return a.price > b.price;
+    case SortField::Id:
+        return a.id > b.id;
+    case SortField::Name:
+        if (nameA != nameB)
+            return nameA > nameB;
+        return a.id > b.id;
+    case SortField::Quantity:
+        if (a.quantity != b.quantity)
+            return a.quantity > b.quantity;
+        return a.id > b.id;
+    case SortField::Price:
+        if (a.price != b.price)
+            return a.price > b.price;
+        return a.id > b.id;
     }
     return false;
 }

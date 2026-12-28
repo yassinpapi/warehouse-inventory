@@ -1,4 +1,5 @@
 #include <fstream>
+#include <iomanip>
 #include "Inventory.h"
 #include "Input.h"
 #include "Reports.h"
@@ -7,8 +8,8 @@ bool readItem(Item& item)
 {
     return readText("Item name: ", item.name, NAME_SIZE)
         && readCategory(item.category)
-        && readValue("Quantity: ", item.quantity, 0, 1000000)
-        && readValue("Price (EGP): ", item.price, 0.0, 1000000.0)
+        && readValue("Quantity: ", item.quantity, 0, MAX_QUANTITY)
+        && readValue("Price (EGP): ", item.price, 0.0, MAX_PRICE)
         && readText("Supplier name: ", item.supplier.name, NAME_SIZE)
         && readPhone("Supplier phone: ", item.supplier.phone, PHONE_SIZE)
         && readDate(item.received);
@@ -17,7 +18,7 @@ bool readItem(Item& item)
 void addItem(Inventory& inv)
 {
     Item item = {};
-    if (!readValue("New ID: ", item.id, 1, 999999))
+    if (!readValue("New ID: ", item.id, 1, MAX_ID))
         return;
     if (inv.find(item.id) != -1)
     {
@@ -37,7 +38,7 @@ void addItem(Inventory& inv)
 int chooseItem(const Inventory& inv)
 {
     int id;
-    if (!readValue("Item ID: ", id, 1, 999999))
+    if (!readValue("Item ID: ", id, 1, MAX_ID))
         return -1;
     int index = inv.find(id);
     if (index == -1 || !inv.all()[index].active)
@@ -69,8 +70,8 @@ void editItem(Inventory& inv)
     bool ok = false;
     switch (choice)
     {
-    case 1: ok = readValue("Quantity: ", item.quantity, 0, 1000000); break;
-    case 2: ok = readValue("Price (EGP): ", item.price, 0.0, 1000000.0); break;
+    case 1: ok = readValue("Quantity: ", item.quantity, 0, MAX_QUANTITY); break;
+    case 2: ok = readValue("Price (EGP): ", item.price, 0.0, MAX_PRICE); break;
     case 3: ok = readItem(item); break;
     }
     if (ok)
@@ -105,17 +106,21 @@ void searchItems(const Inventory& inv)
     {
         int index = chooseItem(inv);
         Item item;
-        if (index != -1 && inv.readFromDisk(index, item))
+        if (index == -1)
+            return;
+        if (inv.readFromDisk(index, item))
         {
             printHeader(cout);
             cout << item << endl;
         }
+        else
+            cout << "Could not read the record from the file.\n";
     }
     else if (choice == 2)
     {
         char text[NAME_SIZE];
         if (readText("Name contains: ", text, NAME_SIZE))
-            {
+        {
             string name = text;
             showFound(inv, inv.find(name));
         }
@@ -142,8 +147,10 @@ void listSorted(const Inventory& inv)
 
 void showReports(const Inventory& inv)
 {
+    int limit;
     categoryReport(cout, inv.all());
-    lowStockReport(cout, inv.all());
+    if (readValue("\nLow stock means fewer than: ", limit, 1, MAX_QUANTITY))
+        lowStockReport(cout, inv.all(), limit);
 }
 
 void exportFiles(const Inventory& inv)
@@ -157,9 +164,10 @@ void exportFiles(const Inventory& inv)
     }
     printTable(txt, activeItems(inv.all()));
     categoryReport(txt, inv.all());
-    lowStockReport(txt, inv.all());
+    lowStockReport(txt, inv.all());         // default limit
 
     csv << "id,name,category,quantity,price,supplier,phone,day,month,year\n";
+    csv << fixed << setprecision(2);        // without this, 123456.78 becomes 123457
     for (const Item& x : activeItems(inv.all()))
         csv << x.id << "," << x.name << "," << categoryName(x.category) << ","
             << x.quantity << "," << x.price << "," << x.supplier.name << ","

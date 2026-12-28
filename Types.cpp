@@ -13,6 +13,22 @@ string categoryName(Category c)
     return "Unknown";
 }
 
+int daysInMonth(int month, int year)
+{
+    const int DAYS[12] = {31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31};
+    bool leap = (year % 4 == 0 && year % 100 != 0) || year % 400 == 0;
+    if (month == 2 && leap)
+        return 29;
+    return DAYS[month - 1];
+}
+
+bool validDate(const Date& d)
+{
+    return d.year >= MIN_YEAR && d.year <= MAX_YEAR
+        && d.month >= 1 && d.month <= 12
+        && d.day >= 1 && d.day <= daysInMonth(d.month, d.year);
+}
+
 void printHeader(ostream& out)
 {
     out << left << setw(7) << "ID" << setw(31) << "Name" << setw(13) << "Category"
