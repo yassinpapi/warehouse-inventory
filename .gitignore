@@ -1,0 +1,6 @@
+warehouse
+*.exe
+*.o
+*.dat
+report.txt
+inventory.csv
