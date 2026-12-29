@@ -34,7 +34,7 @@ void addItem(Inventory& inv)
         cout << "Could not save the item.\n";
 }
 
-// Position of an active item chosen by ID, or -1.
+// Makan el item (mesh mamsoo7) bel ID, aw -1 law mesh mawgood.
 int chooseItem(const Inventory& inv)
 {
     int id;
@@ -140,7 +140,7 @@ void listSorted(const Inventory& inv)
     if (!readValue("Field: ", field, 1, 4) ||
         !readValue("1. Ascending  2. Descending: ", order, 1, 2))
         return;
-    vector<Item> copy = activeItems(inv.all());   // file order stays the same
+    vector<Item> copy = activeItems(inv.all());   // copy 3ashan tarteeb el file mayetghayarsh
     sortItems(copy, (SortField)(field - 1), order == 1);
     printTable(cout, copy);
 }
@@ -164,10 +164,10 @@ void exportFiles(const Inventory& inv)
     }
     printTable(txt, activeItems(inv.all()));
     categoryReport(txt, inv.all());
-    lowStockReport(txt, inv.all());         // default limit
+    lowStockReport(txt, inv.all());         // el limit el default (5)
 
     csv << "id,name,category,quantity,price,supplier,phone,day,month,year\n";
-    csv << fixed << setprecision(2);        // without this, 123456.78 becomes 123457
+    csv << fixed << setprecision(2);        // men gherha 123456.78 hatb2a 123457
     for (const Item& x : activeItems(inv.all()))
         csv << x.id << "," << x.name << "," << categoryName(x.category) << ","
             << x.quantity << "," << x.price << "," << x.supplier.name << ","

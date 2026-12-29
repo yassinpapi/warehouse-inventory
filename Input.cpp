@@ -1,6 +1,6 @@
 #include "Input.h"
 
-// True if only spaces are left on the line.
+// Betraga3 true law elly fadel fel satr masafat bas.
 bool restIsBlank()
 {
     string rest;
@@ -53,7 +53,7 @@ bool readValue(const string& prompt, double& value, double low, double high)
     }
 }
 
-// Text without the spaces at its start and end.
+// El text men gher el masafat elly fel awel wel a5er.
 string trim(const string& s)
 {
     int first = 0;
@@ -73,9 +73,9 @@ bool readText(const string& prompt, char dest[], int size)
         cout << prompt;
         if (!getline(cin, text))
             return false;
-        text = trim(text);          // a name of only spaces becomes empty
+        text = trim(text);          // law el esm masafat bas, haykon fady
         int length = (int)text.length();
-        // commas would break the CSV export
+        // el comma betbawaz malaf el CSV
         if (length > 0 && length < size && text.find(",") == string::npos)
         {
             for (int i = 0; i < length; i++)
@@ -91,7 +91,7 @@ bool readPhone(const string& prompt, char dest[], int size)
 {
     while (readText(prompt, dest, size))
     {
-        bool valid = string(dest) != "+";      // a + alone is not a number
+        bool valid = string(dest) != "+";      // el + lewa7daha mesh raqam
         for (int i = 0; dest[i] != '\0'; i++)
             if (!((dest[i] >= '0' && dest[i] <= '9') || (i == 0 && dest[i] == '+')))
                 valid = false;

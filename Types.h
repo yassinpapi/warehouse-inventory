@@ -8,7 +8,7 @@ const int NAME_SIZE = 30;
 const int PHONE_SIZE = 16;
 const int CATEGORY_COUNT = 4;
 
-// Limits used for keyboard input and for records read from the file.
+// El 7odood di lel input men el keyboard w lel records elly bne2raha men el file.
 const int MAX_ID = 999999;
 const int MAX_QUANTITY = 1000000;
 const double MAX_PRICE = 1000000.0;
@@ -28,7 +28,7 @@ struct Supplier
     char phone[PHONE_SIZE];
 };
 
-// One record in the binary file. Fixed size: char arrays, no string.
+// Record wa7ed fel binary file. 7agmo sabet: char arrays, mesh string.
 struct Item
 {
     int id;
@@ -36,13 +36,13 @@ struct Item
     Category category;
     int quantity;
     double price;
-    Supplier supplier;   // nested struct
-    Date received;       // nested struct
-    bool active;         // false = removed
+    Supplier supplier;   // nested struct (struct gowa struct)
+    Date received;       // nested struct (tare5 el estelam)
+    bool active;         // false = mamsoo7
 };
 
 string categoryName(Category c);
-int daysInMonth(int month, int year);     // month must be 1 to 12
+int daysInMonth(int month, int year);     // el month lazem men 1 le 12
 bool validDate(const Date& d);
 ostream& operator<<(ostream& out, const Item& item);
 void printHeader(ostream& out);

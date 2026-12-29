@@ -18,7 +18,7 @@ bool hasEnd(const char text[], int size)
     return false;
 }
 
-// Used before saving a record and after reading one.
+// Bnesta5demha abl ma ne7fez el record w ba3d ma ne2rah.
 bool validRecord(const Item& r)
 {
     int c = (int)r.category;
@@ -37,7 +37,7 @@ void Inventory::load()
 {
     ifstream in(fileName, ios::binary);
     if (!in)
-        return;                     // first run: no file yet
+        return;                     // awel mara: lessa mafeesh file
     in.seekg(0, ios::end);
     int bytes = (int)in.tellg();
     in.seekg(0, ios::beg);
@@ -45,7 +45,7 @@ void Inventory::load()
     Item r;
     while (writable && in.read((char*)&r, sizeof(Item)))
     {
-        if (validRecord(r) && find(r.id) == -1)     // IDs must be unique
+        if (validRecord(r) && find(r.id) == -1)     // el ID mayenfa3sh yetkarar
             items.push_back(r);
         else
             writable = false;
@@ -87,7 +87,7 @@ bool Inventory::update(int index, const Item& item)
 {
     if (!writable || index < 0 || index >= (int)items.size())
         return false;
-    if (!validRecord(item) || item.id != items[index].id)   // the ID never changes
+    if (!validRecord(item) || item.id != items[index].id)   // el ID mabyetghayarsh
         return false;
     if (!writeRecord(index, item))
         return false;
@@ -144,7 +144,7 @@ vector<Item> activeItems(const vector<Item>& v)
     return result;
 }
 
-// Items with equal values are ordered by ID.
+// Law el qemteen zay ba3d, benratteb bel ID.
 bool comesAfter(const Item& a, const Item& b, SortField field)
 {
     string nameA = lower(a.name), nameB = lower(b.name);
@@ -168,7 +168,7 @@ bool comesAfter(const Item& a, const Item& b, SortField field)
     return false;
 }
 
-// Selection sort (Lecture 5).
+// Selection sort (Lecture 5): kol lafa bn7ot el item elly tarteebo el a5er fe makano.
 void sortItems(vector<Item>& v, SortField field, bool ascending)
 {
     for (int pass = (int)v.size() - 1; pass > 0; pass--)
