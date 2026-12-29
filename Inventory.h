@@ -6,24 +6,24 @@
 
 enum class SortField { Id, Name, Quantity, Price };
 
-// items[i] is always record i in the binary file.
+// items[i] dayman howa record raqam i fel binary file.
 class Inventory
 {
 private:
     vector<Item> items;
     string fileName;
-    bool writable;                  // false if the file is damaged
+    bool writable;                  // false law el file bayez
     bool writeRecord(int index, const Item& item);
 public:
-    static int changes;             // saved changes this run
+    static int changes;             // 3adad el ta3delat elly et7afazet el marra di
     Inventory(const string& fileName);
     void load();
     bool add(const Item& item);
     bool update(int index, const Item& item);
     bool readFromDisk(int index, Item& item) const;
-    int find(int id) const;         // linear search, -1 if not found
-    IndexList find(const string& text) const;   // by name
-    IndexList find(Category category) const;    // by category
+    int find(int id) const;         // linear search, -1 law mesh mawgood
+    IndexList find(const string& text) const;   // bel esm
+    IndexList find(Category category) const;    // bel category
     const vector<Item>& all() const { return items; }
 };
 

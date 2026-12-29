@@ -5,7 +5,7 @@
 void categoryReport(ostream& out, const vector<Item>& v)
 {
     out << "\n== Totals by category ==\n";
-    double table[CATEGORY_COUNT][3] = {{0}};   // items, units, value
+    double table[CATEGORY_COUNT][3] = {{0}};   // 3adad el items, el units, el qema
     for (const Item& item : v)
     {
         if (item.active)

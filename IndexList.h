@@ -1,8 +1,8 @@
 #ifndef INDEXLIST_H
 #define INDEXLIST_H
 
-// A list of positions, stored in dynamic memory.
-// Do not assign one IndexList to another with =.
+// List feeha amaken el items, met5azena fe dynamic memory.
+// Mat3melsh = ben etnen IndexList (el etnen hayb2o 3ala nafs el array).
 class IndexList
 {
 private:
